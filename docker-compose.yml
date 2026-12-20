@@ -1,0 +1,22 @@
+services:
+  tank-cad-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - CAD_OUTPUT_DIR=/tmp/cad_output
+      - SOLIDCRAFT_MCP_ENDPOINT=http://solidcraft:8080
+    volumes:
+      - cad_output:/tmp/cad_output
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  cad_output:
